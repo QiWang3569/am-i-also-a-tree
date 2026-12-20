@@ -1,0 +1,18 @@
+{
+  "name": "yikeshu-web-game",
+  "private": true,
+  "version": "1.0.0",
+  "description": "《一棵树》互动叙事网页小游戏（手账风 · three.js）",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5180 --strictPort",
+    "build": "vite build && node scripts/inline-dist.mjs"
+  },
+  "dependencies": {
+    "@casmo/tree.js": "^1.1.0",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}

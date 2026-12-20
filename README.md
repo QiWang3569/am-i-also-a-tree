@@ -1,0 +1,71 @@
+# 我也是一棵树吗？ · Am I Also a Tree?
+
+互动展览《我也是一棵树吗？》的宣传网页，以及 3D 展厅与互动游戏《一棵树》的完整源工程。全部为静态网页，无需后端与构建即可打开。
+
+小组成员：孙广侑 · 金政翰 · 熊俊翔 · 黄和鑫 · 王琪
+
+## 目录
+
+```
+index.html                    宣传网页（封面、展览构思、宣传片、展品、3D 漫游、互动游戏）
+assets/
+  css/style.css               宣传网页样式
+  js/main.js                  滚动、展品切换、平面图点位等交互
+  fonts/                      思源宋体子集
+  img/                        宣传网页用图
+  video/promo.mp4             宣传片
+  experience/3d-hall.html     3D 展厅单文件分享版（构建产物，由 hall/ 生成）
+  experience/tree-game.html   《一棵树》单文件成品（构建产物，由 game/ 生成）
+hall/                         3D 展厅源工程（Three.js）
+  Three.js-LICENSE.txt
+  先读我.txt                   展厅说明与文件清单
+  重建分享版.py                把展厅源码与游戏合并为单文件分享版
+  展厅三维模型/                源码 index.html + 11 个 .js + 资源
+game/                         互动游戏《一棵树》源工程（Vite + three.js + tree.js）
+  README.md                   游戏说明
+  一棵树游戏.html              单文件成品，可直接双击打开
+  index.html                  开发入口
+  src/                        界面、场景、规则、文案数据、图鉴插画
+  scripts/                    内联打包、结局可达性核对、随机模拟
+```
+
+## 打开方式
+
+- 宣传网页：双击根目录 `index.html`，或在根目录起一个本地静态服务器，例如 `python -m http.server 8080`，访问 `http://127.0.0.1:8080/`。页面的「进入漫游」「抢先试玩」链接到 `assets/experience/` 下的两个体验页。
+- 3D 展厅：直接打开 `assets/experience/3d-hall.html`（单文件）；或打开 `hall/展厅三维模型/index.html` 看源码版本。操作说明见 `hall/展厅三维模型/使用说明.txt`。
+- 互动游戏：直接打开 `game/一棵树游戏.html`（单文件）。
+
+## 修改后重新生成体验页
+
+**游戏**（需要 Node.js）：
+
+```bash
+cd game
+npm install
+npm run dev      # 开发地址 http://127.0.0.1:5180/
+npm run build    # 重新生成 game/一棵树游戏.html
+node scripts/reach-test.mjs   # 可选：核对 32 个结局都能走到
+```
+
+生成后把 `game/一棵树游戏.html` 复制到两处：`assets/experience/tree-game.html`（宣传网页用）和 `hall/展厅三维模型/一棵树游戏.html`（展厅圆厅内嵌用）。
+
+**展厅**（需要 Python 3，只用标准库）：
+
+```bash
+cd hall
+python 重建分享版.py
+```
+
+脚本会在 `hall/展厅三维模型/` 生成 `我也是一棵树吗_单文件分享版.html`，把它复制到 `assets/experience/3d-hall.html` 即更新线上体验页。请修改源码，不要直接改生成页。
+
+## 关于宣传片文件
+
+`assets/video/promo.mp4` 约 246 MB，超过 GitHub 单文件 100 MB 的上限，已写入 `.gitignore`，本仓库不包含该视频。部署到服务器时，把本地的 `promo.mp4` 放到服务器的 `assets/video/` 下即可，网页代码无需改动。若要在 GitHub 仓库里保存它，可用 Git LFS、压缩到 100 MB 以内或改用外部视频链接。
+
+## 素材与鸣谢
+
+- 展厅内八件展品画芯取自同名绘本，版权归原作者及出版方所有，仅作课程展示；对外发布前请确认使用授权与署名要求。
+- 配乐：《全世界失明》鲸鱼马戏团。
+- 字体：思源宋体。
+- 三维引擎：three.js、tree.js（均为 MIT 开源，许可见 `hall/Three.js-LICENSE.txt`）。
+- AI 工具：GPT、DeepSeek、MiniMax、Gemini、GLM、即梦。

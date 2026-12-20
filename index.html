@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-CN" data-ground="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我也是一棵树吗？</title>
+<meta name="description" content="《我也是一棵树吗？》互动展览宣传页。">
+<meta property="og:title" content="我也是一棵树吗？">
+<meta property="og:description" content="《我也是一棵树吗？》互动展览宣传页。">
+<meta property="og:image" content="assets/img/poster.webp">
+<meta name="theme-color" content="#070c04">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2321360f'/%3E%3Cpath d='M16 5c5 3 8 7 8 11a8 8 0 0 1-16 0c0-4 3-8 8-11z' fill='%23e2ef81'/%3E%3Crect x='15' y='18' width='2' height='9' fill='%23e2ef81'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/noto-serif-sc-subset.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/style.css">
+<script>document.documentElement.className = 'js';</script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+
+<div class="glow" id="glow" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+<div class="spores" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+<header class="topbar" id="topbar">
+  <a class="topbar__brand" href="#cover">我也是一棵树吗？</a>
+  <nav class="topbar__nav" aria-label="页面导航">
+    <a href="#idea">展览构思</a>
+    <a href="#film">宣传片</a>
+    <a href="#works">展品</a>
+    <a href="#hall">3D 漫游</a>
+    <a href="#game">互动游戏</a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <section class="cover" id="cover" data-ground="night" aria-label="封面">
+    <div class="cover__bg" aria-hidden="true"></div>
+    <div class="cover__dust" aria-hidden="true">
+      <i style="--x:10%;--y:28%;--s:5px;--o:.55;--dx:2.2vw;--dy:-3.5vh;--dur:17s;--delay:-3s"></i>
+      <i style="--x:24%;--y:70%;--s:3px;--o:.4;--dx:-1.6vw;--dy:-5vh;--dur:23s;--delay:-11s"></i>
+      <i style="--x:38%;--y:18%;--s:4px;--o:.45;--dx:1.4vw;--dy:4vh;--dur:19s;--delay:-6s"></i>
+      <i style="--x:62%;--y:78%;--s:5px;--o:.5;--dx:-2vw;--dy:-3vh;--dur:21s;--delay:-14s"></i>
+      <i style="--x:76%;--y:24%;--s:3px;--o:.42;--dx:1.8vw;--dy:5vh;--dur:15s;--delay:-8s"></i>
+      <i style="--x:88%;--y:62%;--s:4px;--o:.5;--dx:-1.2vw;--dy:-4.2vh;--dur:26s;--delay:-2s"></i>
+      <i style="--x:52%;--y:88%;--s:2px;--o:.38;--dx:2.4vw;--dy:-2.6vh;--dur:13s;--delay:-5s"></i>
+    </div>
+    <h1 class="cover__title">
+      <img src="assets/img/title-art.webp" alt="我也是一棵树吗？" width="1856" height="312" decoding="async">
+    </h1>
+  </section>
+
+  <div class="band">
+    <section class="idea g-moss" id="idea" data-ground="moss" aria-label="展览构思">
+      <div class="wrap">
+        <div class="idea__wrap">
+          <span class="idea__wm" aria-hidden="true">树</span>
+          <p class="idea__lead" data-reveal>若我变成一棵树，<br>失去所有人类语言中的标准，<br>失去所有人类常用的度量方式，<br>又如何感知成长？</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="film g-moss" id="film" data-ground="moss" aria-label="宣传片">
+      <div class="wrap">
+        <p class="film__warn" data-reveal>本片包含强烈闪烁与高对比画面，可能诱发光敏性癫痫或身体不适，相关人群请谨慎观看。</p>
+        <div class="player" data-reveal="tilt">
+          <video class="film__video" controls preload="none" playsinline poster="assets/img/film-poster.webp" width="1600" height="900" aria-label="宣传视频">
+            <source src="assets/video/promo.mp4" type="video/mp4">
+          </video>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="works g-stage" id="works" data-ground="stage" aria-label="展品">
+    <div class="wrap">
+      <div class="works__reel" id="works-reel">
+      <div class="works__main">
+        <span class="works__ghost" id="ghost-no" aria-hidden="true">00</span>
+        <div class="works__stage" data-reveal="fade">
+          <div class="carousel" id="carousel" tabindex="0" role="group" aria-roledescription="展品环绕" aria-label="九件展品环绕展厅平面图，滚动或左右键环绕切换">
+            <div class="carousel__plan">
+              <div class="plan__stage">
+                <img src="assets/img/plan.webp" alt="展厅主展平面布置图，标出 01 至 08 八件展品的位置" width="1600" height="394" loading="lazy" decoding="async">
+                <button class="spot" type="button" data-work="1" style="left:21.25%;top:81.22%" aria-label="01 It Starts With a Seed"><span>01</span></button>
+                <button class="spot" type="button" data-work="2" style="left:27.62%;top:35.79%" aria-label="02 Mushroom Lullaby"><span>02</span></button>
+                <button class="spot" type="button" data-work="3" style="left:38.47%;top:33.50%" aria-label="03 The Tiny Seed"><span>03</span></button>
+                <button class="spot" type="button" data-work="4" style="left:45.38%;top:62.69%" aria-label="04 Du Iz Tak?"><span>04</span></button>
+                <button class="spot" type="button" data-work="5" style="left:51.41%;top:66.37%" aria-label="05 Moon"><span>05</span></button>
+                <button class="spot" type="button" data-work="6" style="left:56.31%;top:85.28%" aria-label="06 The Starry Night"><span>06</span></button>
+                <button class="spot" type="button" data-work="7" style="left:88.78%;top:32.87%" aria-label="07 The Song of the Tree"><span>07</span></button>
+                <button class="spot" type="button" data-work="8" style="left:88.38%;top:69.80%" aria-label="08 A Walk in the Forest"><span>08</span></button>
+              </div>
+            </div>
+            <ol class="plan__units" id="plan-units" aria-live="polite">
+              <li>从零开始</li>
+              <li>生长！</li>
+              <li>生长！！</li>
+              <li>生长！！！</li>
+            </ol>
+            <div class="carousel__track" id="carousel-track">
+              <article class="card card--poster" data-index="0">
+                <img class="card__scene" src="assets/img/poster.webp" alt="主视觉「0号展品」：仰视视角下的树冠与飞鸟" width="1055" height="1491" decoding="async">
+                <span class="card__no">00</span>
+                <p class="card__cap"><span class="card__name">「0号展品」这是谁的视角？</span><span class="card__by">主视觉</span></p>
+              </article>
+              <article class="card" data-index="1">
+                <img class="card__scene" src="assets/img/scene-01.webp" alt="绘本 It Starts With a Seed 陈列在巨树树桩旁" width="1000" height="563" loading="lazy" decoding="async">
+                <img class="card__book" src="assets/img/book-01.webp" alt="It Starts With a Seed 内页：一株小苗与它的根" width="800" height="573" loading="lazy" decoding="async">
+                <span class="card__no">01</span>
+                <p class="card__cap"><span class="card__name">It Starts With a Seed</span><span class="card__by">Laura Knowles · Jennie Webber</span></p>
+              </article>
+              <article class="card" data-index="2">
+                <img class="card__scene" src="assets/img/scene-02.webp" alt="绘本 Mushroom Lullaby 陈列在蘑菇屋入口内侧" width="1000" height="563" loading="lazy" decoding="async">
+                <img class="card__book" src="assets/img/book-02.webp" alt="Mushroom Lullaby 内页：一座黄色蘑菇小屋" width="800" height="345" loading="lazy" decoding="async">
+                <span class="card__no">02</span>
+                <p class="card__cap"><span class="card__name">Mushroom Lullaby</span><span class="card__by">Kenneth Kraegel</span></p>
+              </article>
+              <article class="card" data-index="3">
+                <img class="card__scene" src="assets/img/scene-03.webp" alt="绘本 The Tiny Seed 陈列在花海边缘" width="1000" height="563" loading="lazy" decoding="async">
+                <img class="card__book" src="assets/img/book-03.webp" alt="The Tiny Seed 内页：太阳与巨大的花" width="800" height="556" loading="lazy" decoding="async">
+                <span class="card__no">03</span>
+                <p class="card__cap"><span class="card__name">The Tiny Seed</span><span class="card__by">Eric Carle</span></p>
+              </article>
+              <article class="card" data-index="4">
+                <img class="card__scene" src="assets/img/scene-04.webp" alt="绘本 Du Iz Tak? 陈列在入夜转角" width="1000" height="563" loading="lazy" decoding="async">
+                <img class="card__book" src="assets/img/book-04.webp" alt="Du Iz Tak? 内页：月光下的梯子与嫩芽" width="800" height="539" loading="lazy" decoding="async">
+                <span class="card__no">04</span>
+                <p class="card__cap"><span class="card__name">Du Iz Tak?</span><span class="card__by">Carson Ellis</span></p>
+              </article>
+              <article class="card" data-index="5">
+                <img class="card__scene" src="assets/img/scene-05.webp" alt="绘本 Moon 陈列在篝火座席旁" width="1000" height="563" loading="lazy" decoding="async">
+                <img class="card__book" src="assets/img/book-05.webp" alt="Moon 内页：林间的月亮与鹿" width="800" height="490" loading="lazy" decoding="async">
+                <span class="card__no">05</span>
+                <p class="card__cap"><span class="card__name">Moon</span><span class="card__by">Patricia Hegarty</span></p>
+              </article>
+              <article class="card" data-index="6">
+                <img class="card__scene" src="assets/img/scene-06.webp" alt="《星月夜》挂在夜林侧墙" width="1000" height="563" loading="lazy" decoding="async">
+                <img class="card__book" src="assets/img/book-06.webp" alt="《星月夜》全幅" width="800" height="634" loading="lazy" decoding="async">
+                <span class="card__no">06</span>
+                <p class="card__cap"><span class="card__name">The Starry Night</span><span class="card__by">Vincent van Gogh</span></p>
+              </article>
+              <article class="card" data-index="7">
+                <img class="card__scene" src="assets/img/scene-07.webp" alt="绘本 The Song of the Tree 陈列在观景平台入口" width="1000" height="563" loading="lazy" decoding="async">
+                <img class="card__book" src="assets/img/book-07.webp" alt="The Song of the Tree 内页：一棵树的叶子与飞鸟" width="800" height="800" loading="lazy" decoding="async">
+                <span class="card__no">07</span>
+                <p class="card__cap"><span class="card__name">The Song of the Tree</span><span class="card__by">Coralie Bickford-Smith</span></p>
+              </article>
+              <article class="card" data-index="8">
+                <img class="card__scene" src="assets/img/scene-08.webp" alt="绘本 A Walk in the Forest 陈列在平台转角" width="1000" height="563" loading="lazy" decoding="async">
+                <img class="card__book" src="assets/img/book-08.webp" alt="A Walk in the Forest 内页：成群的鸟飞过树冠" width="800" height="500" loading="lazy" decoding="async">
+                <span class="card__no">08</span>
+                <p class="card__cap"><span class="card__name">A Walk in the Forest</span><span class="card__by">Maria Dek</span></p>
+              </article>
+            </div>
+          </div>
+        </div>
+        <div class="works__foot" data-reveal style="--d:1">
+          <button class="arrow" type="button" id="prev" aria-label="上一件展品">←</button>
+          <p class="works__now" aria-live="polite">
+            <span class="works__name" id="now-name">「0号展品」这是谁的视角？</span>
+            <span class="works__by" id="now-by">主视觉</span>
+          </p>
+          <button class="arrow" type="button" id="next" aria-label="下一件展品">→</button>
+        </div>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="dual g-night" id="dual" data-ground="night" aria-label="体验">
+    <div class="wrap">
+      <div class="dual__grid">
+        <article class="door" id="hall">
+          <div class="door__frame">
+            <img src="assets/img/hall-1.webp" alt="3D 展厅：俯瞰整个展区的漫游界面" width="1600" height="741" loading="lazy" decoding="async" data-parallax="0.05">
+            <div class="door__body" data-reveal>
+              <h3 class="door__title">漫游</h3>
+              <a class="btn" href="assets/experience/3d-hall.html" target="_blank" rel="noopener" aria-label="进入 3D 展厅漫游">进入漫游</a>
+            </div>
+          </div>
+        </article>
+        <article class="door door--game" id="game">
+          <div class="door__frame">
+            <img src="assets/img/game-1.webp" alt="互动游戏《一棵树》开场界面" width="1600" height="936" loading="lazy" decoding="async" data-parallax="0.05">
+            <div class="door__body" data-reveal style="--d:1">
+              <h3 class="door__title">《一棵树》</h3>
+              <p class="door__text">一款沉浸式“树生模拟器”游戏。玩家被风随机带到某个的地方开始一生，可能平平淡淡，重在体验生活；可能偶遇神秘事件，开启奇幻之旅；也可能不幸步入末世，迎来新的机遇和风险。结局如何，既看天意，亦看选择。</p>
+              <a class="btn" href="assets/experience/tree-game.html" target="_blank" rel="noopener" aria-label="抢先试玩互动游戏《一棵树》">抢先试玩</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot g-night" data-ground="night">
+  <div class="wrap">
+    <h2 class="foot__thanks-title">鸣谢</h2>
+    <dl class="foot__thanks">
+      <dt>配乐</dt><dd>《全世界失明》鲸鱼马戏团</dd>
+      <dt>字体</dt><dd><a href="https://github.com/adobe-fonts/source-han-serif" target="_blank" rel="noopener">思源宋体</a></dd>
+      <dt>三维引擎</dt><dd><a href="https://github.com/mrdoob/three.js" target="_blank" rel="noopener">three.js</a>、<a href="https://github.com/Casmo/tree.js" target="_blank" rel="noopener">tree.js</a>（均为 MIT 开源）</dd>
+      <dt>AI 工具</dt><dd>GPT、DeepSeek、MiniMax、Gemini、GLM、即梦</dd>
+    </dl>
+  </div>
+  <div class="wrap foot__inner">
+    <span class="foot__title">Am I Also a Tree?</span>
+    <p class="foot__names">孙广侑 · 金政翰 · 熊俊翔 · 黄和鑫 · 王琪</p>
+  </div>
+</footer>
+
+<script src="assets/js/main.js" defer></script>
+</body>
+</html>
