@@ -65,34 +65,11 @@ game/                         互动游戏《一棵树》源工程（Vite + thre
 - 宣传网页：双击根目录 `index.html`，或在根目录起一个本地静态服务器，例如 `python -m http.server 8080`，访问 `http://127.0.0.1:8080/`。页面的「进入漫游」「抢先试玩」链接到 `assets/experience/` 下的两个体验页。
 - 3D 展厅：直接打开 `assets/experience/3d-hall.html`（单文件）；或打开 `hall/展厅三维模型/index.html` 看源码版本。操作说明见 `hall/展厅三维模型/使用说明.txt`。
 - 互动游戏：直接打开 `game/tree-game.html`（单文件）。
-
-## 修改后重新生成体验页
-
-**游戏**（需要 Node.js）：
-
-```bash
-cd game
-npm install
-npm run dev      # 开发地址 http://127.0.0.1:5180/
-npm run build    # 重新生成 game/tree-game.html
-node scripts/reach-test.mjs   # 可选：核对 32 个结局都能走到
-```
-
-生成后把 `game/tree-game.html` 复制到两处：`assets/experience/tree-game.html`（宣传网页用）和 `hall/展厅三维模型/tree-game.html`（展厅圆厅内嵌用）。
-
-**展厅**（需要 Python 3，只用标准库）：
-
-```bash
-cd hall
-python 重建分享版.py
-```
-
-脚本会在 `hall/展厅三维模型/` 生成 `我也是一棵树吗_单文件分享版.html`，把它复制到 `assets/experience/3d-hall.html` 即更新线上体验页。请修改源码，不要直接改生成页。
+- 互动游戏源码：`cd game && npm install && npm run dev`，访问 `http://127.0.0.1:5180/`（`game/index.html` 是开发入口，不能在 `file://` 下直接打开，会自动跳到 `tree-game.html`）。
 
 ## 素材与鸣谢
-
-- 配乐：鲸鱼马戏团《全世界失明》，由网易云平台单曲购买后下载使用。
 - 展厅内八件展品画芯取自同名绘本，版权归原作者及出版方所有，仅作课程展示；对外发布前请确认使用授权与署名要求。
+- 配乐：鲸鱼马戏团《全世界失明》，由网易云平台单曲购买后下载使用。
 - 字体：思源宋体。
 - 三维引擎：three.js、tree.js（均为 MIT 开源，许可见 `hall/Three.js-LICENSE.txt`）。
 - AI 工具：GPT、DeepSeek、MiniMax、Gemini、GLM、即梦。
