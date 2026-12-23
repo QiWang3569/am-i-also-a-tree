@@ -26,7 +26,7 @@ assets/
   experience/tree-game.html   《一棵树》单文件成品（构建产物，由 game/ 生成）
 hall/                         3D 展厅源工程（Three.js）
   Three.js-LICENSE.txt
-  先读我.txt                   展厅说明与文件清单
+  README.md                    展厅说明与文件清单
   重建分享版.py                把展厅源码与游戏合并为单文件分享版
   展厅三维模型/                源码 index.html + 11 个 .js + 资源
 game/                         互动游戏《一棵树》源工程（Vite + three.js + tree.js）
