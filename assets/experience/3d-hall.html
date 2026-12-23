@@ -926,7 +926,7 @@ window.buildTreeTheatre=function(env){
     return hypot(dx,dz)<1.81||(hypot(dx,dz)<2.39&&z>5.67&&x>17.62&&x<19.15&&z<6.65)
   };
   function gameSource(){
-    if(!window.TREE_GAME_B64)return '一棵树游戏.html';
+    if(!window.TREE_GAME_B64)return 'tree-game.html';
     const bin=atob(window.TREE_GAME_B64),bytes=new Uint8Array(bin.length);
     for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
     return URL.createObjectURL(new Blob([bytes],{type:'text/html'}))

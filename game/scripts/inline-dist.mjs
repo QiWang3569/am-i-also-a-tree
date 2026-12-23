@@ -27,7 +27,7 @@ if (html.includes('src="./assets/') || html.includes("src='./assets/")) {
 html = html.replace('</head>', () => `<style>\n${css}\n</style>\n</head>`);
 html = html.replace('</body>', () => `<script type="module">\n${js}\n</script>\n</body>`);
 
-const out = path.join(root, '一棵树游戏.html');
+const out = path.join(root, 'tree-game.html');
 fs.writeFileSync(out, html);
 // dist 只是内嵌前的中间产物，全部内容已在单文件里
 fs.rmSync(dist, { recursive: true, force: true });

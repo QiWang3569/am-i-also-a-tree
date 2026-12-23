@@ -6,7 +6,7 @@ import re
 folder = Path(__file__).resolve().parent / "展厅三维模型"
 page = (folder / "index.html").read_text(encoding="utf-8-sig")
 target = folder / "我也是一棵树吗_单文件分享版.html"
-game = folder / "一棵树游戏.html"
+game = folder / "tree-game.html"
 
 
 def embed(m):

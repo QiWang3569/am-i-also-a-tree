@@ -1,6 +1,6 @@
 《我也是一棵树吗》   展厅漫游  ·  八件展品 · 沉浸林景版（2026 年 12 月 21 日）
 
-用 Chrome 或 Edge 打开 index.html。保留同目录的脚本和「一棵树游戏.html」即可离线浏览。
+用 Chrome 或 Edge 打开 index.html。保留同目录的脚本和「tree-game.html」即可离线浏览。
 如果要单独分享或部署，发送整合包「assets/experience/3d-hall.html」（单文件分享版）。请先下载到本地再用浏览器打开。
 
 沉浸林景
@@ -86,7 +86,7 @@
   exhibit.js         各展区的立体造型、光影、碰撞与导览
   water-entrance.js  西入口内装、浅水池、单面斜玻璃、石板与门洞
   tree-theatre.js    互动圆厅与《一棵树》游戏入口
-  一棵树游戏.html    《一棵树》独立游戏本体，由圆厅内的游戏框载入
+  tree-game.html    《一棵树》独立游戏本体，由圆厅内的游戏框载入
   textures-data.js   内置美术素材
   artworks.js        八件画芯及作品题名、作者
   collection.js      展具、点位与看展机位

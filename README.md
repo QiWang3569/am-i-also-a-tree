@@ -75,7 +75,7 @@ hall/                         3D 展厅源工程（Three.js）
   展厅三维模型/                源码 index.html + 11 个 .js + 资源
 game/                         互动游戏《一棵树》源工程（Vite + three.js + tree.js）
   README.md                   游戏说明
-  一棵树游戏.html              单文件成品，可直接双击打开
+  tree-game.html              单文件成品，可直接双击打开
   index.html                  开发入口
   src/                        界面、场景、规则、文案数据、图鉴插画
   scripts/                    内联打包、结局可达性核对、随机模拟
@@ -85,7 +85,7 @@ game/                         互动游戏《一棵树》源工程（Vite + thre
 
 - 宣传网页：双击根目录 `index.html`，或在根目录起一个本地静态服务器，例如 `python -m http.server 8080`，访问 `http://127.0.0.1:8080/`。页面的「进入漫游」「抢先试玩」链接到 `assets/experience/` 下的两个体验页。
 - 3D 展厅：直接打开 `assets/experience/3d-hall.html`（单文件）；或打开 `hall/展厅三维模型/index.html` 看源码版本。操作说明见 `hall/展厅三维模型/使用说明.txt`。
-- 互动游戏：直接打开 `game/一棵树游戏.html`（单文件）。
+- 互动游戏：直接打开 `game/tree-game.html`（单文件）。
 
 ## 修改后重新生成体验页
 
@@ -95,11 +95,11 @@ game/                         互动游戏《一棵树》源工程（Vite + thre
 cd game
 npm install
 npm run dev      # 开发地址 http://127.0.0.1:5180/
-npm run build    # 重新生成 game/一棵树游戏.html
+npm run build    # 重新生成 game/tree-game.html
 node scripts/reach-test.mjs   # 可选：核对 32 个结局都能走到
 ```
 
-生成后把 `game/一棵树游戏.html` 复制到两处：`assets/experience/tree-game.html`（宣传网页用）和 `hall/展厅三维模型/一棵树游戏.html`（展厅圆厅内嵌用）。
+生成后把 `game/tree-game.html` 复制到两处：`assets/experience/tree-game.html`（宣传网页用）和 `hall/展厅三维模型/tree-game.html`（展厅圆厅内嵌用）。
 
 **展厅**（需要 Python 3，只用标准库）：
 
