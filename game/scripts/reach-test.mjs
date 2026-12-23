@@ -292,16 +292,53 @@ const targets = [
     }),
   },
   {
+    key: 'sp:又一天', place: '都市街角', sub: 'street', seeds: 4000,
+    unlocked: ALL_KEYS.filter((k) => k !== 'sp:又一天'),
+    policy: mkPolicy({
+      node: { C1: 'C', C2: 'A', C3: 'C', C4: 'C', C5: 'B', C6: 'A' },
+      event: SAFE_EVENT,
+      omen: { cyber0: 'A', cyber1: 'B', cyber2: 'C', cyber3: 'C', cyber4: 'B' },
+    }),
+  },
+  {
+    key: 'sp:又一天', place: '都市街角', sub: 'research', seeds: 4000,
+    unlocked: ALL_KEYS.filter((k) => k !== 'sp:又一天'),
+    policy: mkPolicy({
+      node: { C1: 'C', C2: 'A', C3: 'C', C4: 'C', C5: 'B', C6: 'A' },
+      event: SAFE_EVENT,
+      omen: { star0: 'B' },
+    }),
+  },
+  {
+    key: 'sp:又一天', place: '山涧溪畔', sub: '', seeds: 4000,
+    unlocked: ALL_KEYS.filter((k) => k !== 'sp:又一天'),
+    policy: mkPolicy({
+      node: { S1: 'C', S2: 'A', S3: 'C', S4: 'B', S5: 'A' },
+      event: SAFE_EVENT,
+      omen: { amber0: 'B' },
+    }),
+  },
+  {
+    key: 'sp:又一天', place: '老宅庭院', sub: '', seeds: 4000,
+    unlocked: ALL_KEYS.filter((k) => k !== 'sp:又一天'),
+    policy: mkPolicy({
+      node: { Y1: 'A', Y2: 'B', Y3: 'B', Y4: 'B', Y5: 'B' },
+      event: { ...SAFE_EVENT, R16: 'B', R17: 'B', R18: 'B' },
+      omen: { alt0: 'B' },
+    }),
+  },
+  {
     key: 'sp:又一天', place: '荒原公路', sub: '', seeds: 4000,
     unlocked: ALL_KEYS.filter((k) => k !== 'sp:又一天'),
     policy: mkPolicy({
-      node: { W1: 'C', W2: 'B', W3: 'B', W4: 'A', W6: 'B' },
+      node: { W1: 'C', W2: 'B', W3: 'B', W4: 'C', W6: 'B' },
       event: SAFE_EVENT,
     }),
   },
 ];
 
 const found = {};
+let hitCount = 0;
 for (const t of targets) {
   let hit = null;
   for (let s = 1; s <= t.seeds; s++) {
@@ -316,12 +353,13 @@ for (const t of targets) {
   }
   if (hit) {
     found[t.key] = hit;
-    console.log(`OK   ${t.key}  seed=${hit.seed}  beats=${hit.run.beat}  stats=${JSON.stringify(hit.run.stats)}`);
+    hitCount++;
+    console.log(`OK   ${t.key}  ${t.place}${t.sub ? '@' + t.sub : ''}  seed=${hit.seed}  beats=${hit.run.beat}  stats=${JSON.stringify(hit.run.stats)}`);
   } else {
     console.log(`MISS ${t.key}  (${t.seeds} seeds)`);
   }
 }
 
 const missing = ALL_KEYS.filter((k) => !found[k]);
-console.log(`\n可达 ${Object.keys(found).length}/${targets.length} 个目标；universe ${ALL_KEYS.length}，未覆盖：${missing.join(' ') || '无'}`);
+console.log(`\n可达 ${hitCount}/${targets.length} 个目标（${Object.keys(found).length}/${ALL_KEYS.length} 个结局）；未覆盖：${missing.join(' ') || '无'}`);
 if (missing.length) process.exitCode = 1;

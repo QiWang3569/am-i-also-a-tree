@@ -1,4 +1,4 @@
-// 从 ../策划设计 的 04 HTML 与 02 文案包 抽取游戏数据 → src/data.json
+// 从 20_源码/策划设计 的 04 HTML 与 02 文案包 抽取游戏数据 → src/data.json
 // 用法：node scripts/extract-data.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const GAME = path.resolve(HERE, '..');
-const SRC = path.resolve(GAME, '..', '策划设计');
+const SRC = path.resolve(GAME, '..', '..', '..', '20_源码', '策划设计');
 const COPY = path.join(SRC, '02_文案包');
 
 const read = (p) => fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n');

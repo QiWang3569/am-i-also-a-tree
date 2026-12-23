@@ -67,6 +67,21 @@
     .walk.reading:not(.clean) #reader{gap:3px;bottom:8px;width:95vw;padding:5px}}
   @media(max-height:500px){.walk.reading:not(.clean) #reader{padding:3px 5px;bottom:6px}
     #reader strong{font-size:15px}#reader .spot b{font-size:14px}}
+  #touch{display:none;position:fixed;inset:0;z-index:5;pointer-events:none;user-select:none;-webkit-user-select:none}
+  body.touchui.walk:not(.reading):not(.playing) #touch{display:block}
+  body.touchui.walk #weather{display:none!important}
+  #stick{position:absolute;pointer-events:auto;left:18px;bottom:24px;width:128px;height:128px;border-radius:50%;background:#12292380;border:1px solid #ffffff3d;backdrop-filter:blur(6px);touch-action:none}
+  #stick:before{content:'';position:absolute;inset:28px;border-radius:50%;border:1px dashed #ffffff33}
+  #knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:#fffcf3e0;box-shadow:0 2px 10px #0007;transition:transform .12s ease-out}
+  #stick.on #knob{transition:none}
+  #touchBtns{position:absolute;pointer-events:none;right:14px;bottom:24px;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+  #touchBtns .row{display:flex;gap:8px}
+  #touchBtns button{pointer-events:auto;padding:11px 15px;border-radius:10px;background:#122923cc;border:1px solid #ffffff3d;color:#fffaec;font-size:13px;letter-spacing:.04em;backdrop-filter:blur(8px);touch-action:manipulation}
+  #touchBtns button:active{background:#2b4f42}
+  #touchBtns button.on{background:#f2cd88;color:#142e28;border-color:#f2cd88;font-weight:600}
+  body.touchui #playCue{bottom:21%}
+  body.touchui #playCue kbd,body.touchui #seedGame kbd{display:none}
+  body.touchui.walk #hint{bottom:auto;top:96px;left:14px;right:14px;transform:none;width:auto;max-width:none;text-align:center}
 </style>
 </head>
 <body>
@@ -103,6 +118,13 @@
 </div>
 <div id="hint">拖动旋转　滚轮缩放　Shift 或双击后拖动平移　F 漫游</div>
 <div id="trail"><small id="stage">00</small><span id="place">水镜</span><span id="auto" hidden></span></div>
+<div id="touch" aria-hidden="true">
+  <div id="stick"><div id="knob"></div></div>
+  <div id="touchBtns">
+    <button id="tGuide" type="button">自动导览</button>
+    <div class="row"><button id="tWeather" type="button">天气 · 晨雾</button><button id="tExit" type="button">退出</button></div>
+  </div>
+</div>
 <button id="playCue" hidden><kbd>E</kbd><span>体验《一棵树》</span></button>
 <section id="seedGame" role="dialog" aria-label="一棵树 · 互动游戏" hidden>
   <button id="leaveGame"><kbd>E</kbd><kbd>Esc</kbd>回到展厅</button>
@@ -380,6 +402,11 @@
   viewBar.appendChild(walkBtn);
 
   const keys = {};
+  const coarse = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
+  let touchMode = coarse;
+  const touchMove = { side: 0, fwd: 0 };
+  let resetTouchStick = function () {};
+  if (coarse) document.body.classList.add("touchui");
   let dirty=true,lastOrbitFrame=-1;
   let walking = false;
   let hadLock = false;
@@ -390,6 +417,7 @@
   const clock = new THREE.Clock();
 
   bindUI();
+  bindTouch();
   window.addEventListener("resize", resize);
   resize();
   renderer.setAnimationLoop(tick);
@@ -1072,10 +1100,30 @@
     const el = renderer.domElement;
     let drag = null;
     let panArmed = false;
+    const touches = new Map();
+    let pinch = null;
+    function pinchNow() {
+      const p = Array.from(touches.values());
+      return { d: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) || 1, cx: (p[0].x + p[1].x) / 2, cy: (p[0].y + p[1].y) / 2 };
+    }
     document.addEventListener("input",()=>dirty=true);
     document.addEventListener("change",()=>dirty=true);
+    document.addEventListener("pointerdown", function (e) {
+      touchMode = e.pointerType === "touch";
+      if (touchMode && !document.body.classList.contains("touchui")) {
+        document.body.classList.add("touchui");
+        if (!walking) document.getElementById("hint").textContent = "单指拖动旋转　双指捏合缩放　点「进入漫游」步行参观";
+      }
+    }, true);
     el.addEventListener("contextmenu", function (e) { e.preventDefault(); });
     el.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "touch") {
+        if (exhibit.game.active || reading >= 0) return;
+        touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        try { el.setPointerCapture(e.pointerId); } catch (_) {}
+        if (touches.size < 2) pinch = null;
+        return;
+      }
       if (walking) {
         if(reading<0)lockPointer();
         return;
@@ -1086,11 +1134,44 @@
       drag = { x: e.clientX, y: e.clientY, button: e.button, id: e.pointerId, pan: pan, fromDbl: fromDbl, moved: false };
       el.setPointerCapture(e.pointerId);
     });
-    el.addEventListener("pointerup", function () {
+    el.addEventListener("pointerup", function (e) {
+      if (e.pointerType === "touch") { touches.delete(e.pointerId); if (touches.size < 2) pinch = null; return; }
       if (drag && drag.fromDbl && drag.moved) panArmed = false;
       drag = null;
     });
+    el.addEventListener("pointercancel", function (e) {
+      if (e.pointerType === "touch") { touches.delete(e.pointerId); if (touches.size < 2) pinch = null; return; }
+      drag = null;
+    });
     el.addEventListener("pointermove", function (e) {
+      if (e.pointerType === "touch") {
+        const t = touches.get(e.pointerId);
+        if (!t) return;
+        const dx = e.clientX - t.x, dy = e.clientY - t.y;
+        t.x = e.clientX; t.y = e.clientY;
+        if (walking) {
+          if (reading >= 0 || exhibit.game.active || touches.size !== 1) return;
+          if (exhibit.guiding) exhibit.setTour(false);
+          yaw -= dx * camera.scale.x * 0.0044;
+          pitch = Math.max(-1.45, Math.min(1.10, pitch - dy * 0.0038));
+          return;
+        }
+        if (touches.size === 1) {
+          pinch = null;
+          orbit.theta -= dx * camera.scale.x * 0.005;
+          orbit.phi = Math.max(0.08, Math.min(1.4, orbit.phi + dy * 0.004));
+          updateOrbitCamera();
+        } else if (touches.size === 2) {
+          const now = pinchNow();
+          if (pinch) {
+            orbit.radius = Math.max(3.5, Math.min(Math.max(80, 120 * innerHeight / innerWidth) * S, orbit.radius * pinch.d / now.d));
+            pan(now.cx - pinch.cx, now.cy - pinch.cy);
+            updateOrbitCamera();
+          }
+          pinch = now;
+        }
+        return;
+      }
       if (!drag || walking) return;
       const dx = e.clientX - drag.x;
       const dy = e.clientY - drag.y;
@@ -1232,6 +1313,57 @@
     });
   }
 
+  function bindTouch() {
+    const stick = document.getElementById("stick"), knob = document.getElementById("knob");
+    const guideBtn = document.getElementById("tGuide"), weatherBtn = document.getElementById("tWeather");
+    if (document.body.classList.contains("touchui")) {
+      document.getElementById("hint").textContent = "单指拖动旋转　双指捏合缩放　点「进入漫游」步行参观";
+    }
+    let stickId = null;
+    function stickMove(e) {
+      const r = stick.getBoundingClientRect(), max = r.width * 0.31;
+      let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+      const d = Math.hypot(dx, dy);
+      if (d > max) { dx *= max / d; dy *= max / d; }
+      knob.style.transform = "translate(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px)";
+      touchMove.side = dx / max;
+      touchMove.fwd = -dy / max;
+    }
+    function stickEnd() {
+      if (stickId === null && !touchMove.side && !touchMove.fwd) return;
+      stickId = null;
+      stick.classList.remove("on");
+      knob.style.transform = "";
+      touchMove.side = touchMove.fwd = 0;
+    }
+    resetTouchStick = stickEnd;
+    stick.addEventListener("pointerdown", function (e) {
+      if (!walking || reading >= 0 || exhibit.game.active) return;
+      e.preventDefault();
+      stickId = e.pointerId;
+      stick.classList.add("on");
+      try { stick.setPointerCapture(e.pointerId); } catch (_) {}
+      stickMove(e);
+    });
+    stick.addEventListener("pointermove", function (e) { if (e.pointerId === stickId) stickMove(e); });
+    stick.addEventListener("pointerup", function (e) { if (e.pointerId === stickId) stickEnd(); });
+    stick.addEventListener("pointercancel", function (e) { if (e.pointerId === stickId) stickEnd(); });
+    guideBtn.addEventListener("click", function () {
+      if (!walking || reading >= 0 || exhibit.game.active) return;
+      exhibit.setTour(!exhibit.guiding);
+      syncTouchGuide();
+    });
+    weatherBtn.addEventListener("click", function () { pickWeather((weatherIdx + 1) % 3); });
+    document.getElementById("tExit").addEventListener("click", function () { if (walking) exitWalk(false); });
+  }
+
+  function syncTouchGuide() {
+    const b = document.getElementById("tGuide"), on = !!(walking && exhibit && exhibit.guiding);
+    if (b.classList.contains("on") === on) return;
+    b.classList.toggle("on", on);
+    b.textContent = on ? "暂停导览" : "自动导览";
+  }
+
   function pan(dx, dy) {
     updateOrbitCamera();
     const look = new THREE.Vector3();
@@ -1245,12 +1377,15 @@
     orbit.target.addScaledVector(camUp, dy * scale);
   }
 
+  let weatherIdx = 0;
   function pickWeather(idx) {
     dirty=true;
+    weatherIdx = idx;
     if (exhibit) exhibit.setWeather(idx);
     document.querySelectorAll("#weather button").forEach(function (b) {
       b.classList.toggle("on", parseInt(b.dataset.w, 10) === idx);
     });
+    document.getElementById("tWeather").textContent = "天气 · " + ["晨雾", "林雨", "暮色"][idx];
   }
 
   function lockPointer(){
@@ -1269,7 +1404,7 @@
   function leaveGame(){
     if(!exhibit.game.active)return;
     exhibit.game.close();
-    if(walking)lockPointer();
+    if(walking && !touchMode)lockPointer();
   }
   function openPiece(index){
     const list=exhibit.collection.works;
@@ -1296,15 +1431,18 @@
     layers.forEach((g,i)=>g.visible=[true,false,true,false,false,false,true,true,true,false][i]);
     clipPlane.constant=wx(L+1);
     document.body.classList.add("walk");
-    document.getElementById("hint").textContent="WASD 行走　G 自动导览　H 隐藏界面　Esc 退出";
+    document.getElementById("hint").textContent = touchMode
+      ? "单指拖动转向　左下摇杆行走　右下按钮：自动导览 / 天气 / 退出"
+      : "WASD 行走　G 自动导览　H 隐藏界面　Esc 退出";
     camera.up.set(0,1,0);
     camera.fov=69;camera.near=.032;camera.scale.x=-1;camera.updateProjectionMatrix();
     camera.position.set(wx(spot[0]),1.62,wz(spot[1]));
     yaw=Math.PI;pitch=-.118;
     exhibit.setTour(false);
     walking=true;applyWalkLook();
+    syncTouchGuide();
     hadLock=document.pointerLockElement===renderer.domElement;
-    if(!preview)lockPointer();
+    if(!preview && !touchMode)lockPointer();
   }
 
   function exitWalk(fromLock){
@@ -1315,6 +1453,8 @@
     document.body.classList.remove('reading');
     walking=hadLock=false;
     for(const k of Object.keys(keys))keys[k]=false;
+    resetTouchStick();
+    syncTouchGuide();
     savedMode.layers.forEach(([g,v])=>g.visible=v);
     document.body.classList.remove("walk","clean","canopy");
     document.getElementById("hint").textContent=savedMode.hint;
@@ -1380,6 +1520,7 @@
     const dt = Math.min(0.05, clock.getDelta());
     totalTime += dt;
     if (exhibit) exhibit.update(dt, totalTime);
+    syncTouchGuide();
     // 总览静止时降低重绘频率，拖动和漫游直接使用显示器刷新率。
     if(!walking){
       const ms=performance.now();
@@ -1408,6 +1549,10 @@
       if (keys.KeyS || keys.ArrowDown) { mx -= forward.x; mz -= forward.z; }
       if (keys.KeyD || keys.ArrowRight) { mx += right.x; mz += right.z; }
       if (keys.KeyA || keys.ArrowLeft) { mx -= right.x; mz -= right.z; }
+      if (touchMove.side || touchMove.fwd) {
+        mx += forward.x * touchMove.fwd + right.x * touchMove.side;
+        mz += forward.z * touchMove.fwd + right.z * touchMove.side;
+      }
       const len = Math.hypot(mx, mz);
       if(len===0 && exhibit.guiding){
         const pose=exhibit.guide(dt,blocked,yaw,pitch);
@@ -1415,8 +1560,9 @@
       }
       if (len > 0) {
         if(exhibit.guiding)exhibit.setTour(false);
-        mx = mx / len * speed * dt;
-        mz = mz / len * speed * dt;
+        const pace = speed * Math.min(1, len) * dt;
+        mx = mx / len * pace;
+        mz = mz / len * pace;
         const nx = camera.position.x + mx;
         const nz = camera.position.z + mz;
         if (!blocked(nx, camera.position.z)) camera.position.x = nx;

@@ -187,6 +187,9 @@ const AGE_HEIGHT = [[0, 0.05], [1, 0.2], [2, 0.45], [3, 0.75], [5, 2.25], [10, 6
 const AGE_HEIGHT_DESERT = AGE_HEIGHT.map(([a, h]) => [a, h * 5 / 42]);
 // 荒原公路太阳：从行进方向背后照来，树影落在第一人称正前方
 const SUN_DIR_DESERT = new THREE.Vector3(-1.68, 8.5, 7.47).normalize();
+// 山涧溪畔太阳：也从视角背后照来，树影沿溪水铺在第一人称正前方；倒影贴片沿这条影子轴线摆
+const SUN_DIR_STREAM = new THREE.Vector3(-1.15, 8.5, -6.3).normalize();
+const STREAM_SHADOW = new THREE.Vector3(1.15, 0, 6.3).normalize();
 // 体量 g → 骨架展开 g：树冠骨架要长在体量前面，否则 10 m 级（数值 20）会是拉高的秃苗
 const SHAPE_TABLE = [[0, 0], [0.12, 0.16], [0.26, 0.65], [0.40, 0.78], [0.52, 0.86], [0.68, 0.93], [0.80, 0.97], [1, 1]];
 
@@ -599,58 +602,6 @@ function texWater() {
   return toTex(c, [2, 1]);
 }
 
-// 水里的树影：画布上沿是贴着岸的树干，往下（远一点的水面）是倒挂展开的树冠，被水波切成断续的几截
-function texReflect() {
-  const [c, g] = makeCanvas(384, 512);
-  const rnd = rngFrom(6161);
-  g.clearRect(0, 0, 384, 512);
-  g.filter = 'blur(7px)';
-  g.fillStyle = 'rgba(104,104,104,0.82)';
-  g.beginPath();
-  g.moveTo(162, -8); g.lineTo(222, -8); g.quadraticCurveTo(206, 110, 200, 178);
-  g.quadraticCurveTo(194, 214, 172, 206); g.quadraticCurveTo(182, 112, 162, -8);
-  g.fill();
-  g.filter = 'blur(5px)';
-  // 树冠分成几团叶簇，簇与簇之间留出水色
-  for (let i = 0; i < 8; i++) {
-    const f = i / 7;
-    const half = 18 + f * 134;
-    const ccx = 192 + (rnd() - 0.5) * 1.35 * half;
-    const ccy = 112 + f * 352 + (rnd() - 0.5) * 20;
-    const R = 18 + f * 30 + rnd() * 10;
-    for (let k = 0; k < 7; k++) {
-      const a = rnd() * Math.PI * 2, d = Math.sqrt(rnd()) * R;
-      const x = ccx + Math.cos(a) * d * 1.35, y = ccy + Math.sin(a) * d * 0.75;
-      const r = 11 + rnd() * 15 + f * 9;
-      g.fillStyle = `rgba(255,255,255,${((0.7 + rnd() * 0.28) * (1 - 0.2 * f)).toFixed(3)})`;
-      g.beginPath();
-      g.ellipse(x, y, r * 1.3, r * 0.74, (rnd() - 0.5) * 1.2, 0, Math.PI * 2);
-      g.fill();
-    }
-  }
-  g.globalCompositeOperation = 'destination-out';
-  g.filter = 'blur(1.6px)';
-  for (let i = 0; i < 16; i++) {
-    const y = 26 + rnd() * 470, x = rnd() * 384, len = 70 + rnd() * 170;
-    g.strokeStyle = `rgba(0,0,0,${(0.32 + rnd() * 0.4).toFixed(3)})`;
-    g.lineWidth = 3 + rnd() * 5;
-    g.beginPath();
-    for (let k = 0; k <= 10; k++) { const qx = x + (k / 10) * len, qy = y + Math.sin(k * 0.8 + i) * 5; k ? g.lineTo(qx, qy) : g.moveTo(qx, qy); }
-    g.stroke();
-  }
-  g.filter = 'none';
-  for (const [x0, x1, rx] of [[0, 74, 0], [384, 310, 310]]) {
-    const gr = g.createLinearGradient(x0, 0, x1, 0);
-    gr.addColorStop(0, 'rgba(0,0,0,0.95)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = gr; g.fillRect(rx, 0, 74, 512);
-  }
-  const grB = g.createLinearGradient(0, 512, 0, 440);
-  grB.addColorStop(0, 'rgba(0,0,0,0.9)'); grB.addColorStop(1, 'rgba(0,0,0,0)');
-  g.fillStyle = grB; g.fillRect(0, 440, 384, 72);
-  g.globalCompositeOperation = 'source-over';
-  return toTex(c);
-}
-
 function texRoad() {
   const [c, g] = makeCanvas(128, 512);
   g.fillStyle = '#8a8175'; g.fillRect(0, 0, 128, 512);
@@ -772,7 +723,7 @@ export class Diorama {
       fov: 44, pitch: 0.2, yaw: 0, fwd: 0.56, up: 0.05,
       dir: {
         都市街角: new THREE.Vector3(-0.74, 0, -0.67).normalize(),
-        山涧溪畔: new THREE.Vector3(-0.10, 0, 0.995).normalize(),
+        山涧溪畔: STREAM_SHADOW,
         老宅庭院: new THREE.Vector3(-0.74, 0, -0.67).normalize(),
         荒原公路: new THREE.Vector3(0.22, 0, -0.975).normalize(),
         title: new THREE.Vector3(-0.69, 0, -0.72).normalize(),
@@ -855,7 +806,6 @@ export class Diorama {
     this.TEX = {
       ripple: texRipple(),
       water: texWater(),
-      reflect: texReflect(),
       glow: texCircleGlow('rgba(255,255,255,1)', 'rgba(255,255,255,0)'),
       sun: texSun(),
       snow: texSnow(),
@@ -1640,10 +1590,6 @@ export class Diorama {
       const rip = new THREE.Mesh(new THREE.PlaneGeometry(18, 4.2), new THREE.MeshBasicMaterial({ map: this.TEX.ripple, transparent: true, opacity: 0.55, depthWrite: false }));
       rip.rotation.x = -Math.PI / 2; rip.position.set(0, 0.095, 1.9); rip.renderOrder = 3; g.add(rip);
       this.ripple = rip;
-      // 树在水里的倒影：贴着岸的树根往水里倒着展开，大小随树冠长，雪天结冰时隐去
-      const refl = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: this.TEX.reflect, transparent: true, opacity: 0.5, depthWrite: false }));
-      refl.rotation.x = -Math.PI / 2; refl.position.set(TREE_BASE['山涧溪畔'][0], 0.088, 0.8); refl.renderOrder = 2; refl.visible = false; g.add(refl);
-      this.reflect = refl;
       // 卵石
       const rnd = rngFrom(31);
       const stoneGeo = new THREE.IcosahedronGeometry(1, 1);
@@ -2333,9 +2279,17 @@ export class Diorama {
     const bx = this.treeBase.x, bz = this.treeBase.z;
     const breathe = Math.sin(t * 0.23) * 0.06 + Math.sin(t * 0.37 + 1.2) * 0.03;
     const H = Math.max(0.2, this.treeH);
+    // 灯光：季节光色/光强 × 天气明暗，闪电时短暂补光
+    const endedMood = this.ended ? 1 : 0;
+    const lightK = cur.light * (1 - 0.28 * endedMood * (this.ended && (this.ended.tone === '悲凉' || this.ended.state === '消亡') ? 1 : 0));
+    const dim = Math.max(0.4, Math.min(1.25, 1 + 0.08 * w.clear + 0.1 * w.heat - 0.24 * w.overcast - 0.22 * w.rain - 0.12 * w.snow - 0.2 * w.fog - 0.05 * w.cold));
+    this.hemi.intensity = 1.15 * ss.hemi * (1 - 0.1 * w.overcast - 0.06 * w.rain) * lightK + this.flash * 0.9;
+    this.sun.intensity = 2.1 * ss.sunI * dim * lightK + this.flash * 2.6;
+    if (this.ended && this.ended.tone === '暖') this.sun.color.set(0xffe2b0);
+    else this.sun.color.set(ss.sun);
     // 太阳方向不变，位置与阴影视锥随树高外推，30 m 级大树才能完整落影
     const sunK = Math.max(1, H / 6);
-    this.sun.position.copy(this.place === '荒原公路' ? SUN_DIR_DESERT : this.sunDir).multiplyScalar(11.5 * sunK);
+    this.sun.position.copy(this.place === '荒原公路' ? SUN_DIR_DESERT : this.place === '山涧溪畔' ? SUN_DIR_STREAM : this.sunDir).multiplyScalar(11.5 * sunK);
     const sHalf = 0.95 * H + 4;
     const sc = this.sun.shadow.camera;
     if (Math.abs(sc.right - sHalf) > 0.05) {
@@ -2347,19 +2301,29 @@ export class Diorama {
     const dir = this.cam.dir[this.place] || this.cam.dir['都市街角'];
     const fp = this.forkLocal;
     const push = this.cam.fwd * (0.35 + 0.65 * Math.min(1, fp.y / 1.5));
-    const ex = bx + fp.x + dir.x * push;
+    let ex = bx + fp.x + dir.x * push;
     const ey = Math.max(0.06, fp.y + this.cam.up) + breathe * 0.12 + this.smooth.y * 0.05;
-    const ez = bz + fp.z + dir.z * push;
+    let ez = bz + fp.z + dir.z * push;
+    if (this.place === '山涧溪畔') {
+      // 眼睛落在树影轴线上：沿影子中线正对水面看，树影居中铺向前方；离树干至少保持分叉点的水平距离，巨树时不会钻进树干
+      const p2 = Math.max(push, Math.hypot(fp.x, fp.z) + 0.3);
+      ex = bx + dir.x * p2; ez = bz + dir.z * p2;
+    }
     this.camera.position.set(ex, ey, ez);
     const yaw = this.cam.yaw + this.smooth.x * 0.5;
     let pitch = this.cam.pitch - this.smooth.y * 0.25;
+    let dx, dz;
     if (this.place === '山涧溪畔') {
-      // 树长高后眼睛离水远了，机位跟着多低头一点，让水面和树影一直留在画面下沿
-      const need = Math.atan2(ey - 0.08, 2.6) - THREE.MathUtils.degToRad(this.cam.fov / 2);
+      // 正对水里的树影：水平沿影子轴线望，俯仰随树高把画面下沿落到近岸水面，整条树影留在画面中
+      const par = this.smooth.x * 0.12;
+      const ca = Math.cos(par), sa = Math.sin(par);
+      dx = STREAM_SHADOW.x * ca - STREAM_SHADOW.z * sa; dz = STREAM_SHADOW.x * sa + STREAM_SHADOW.z * ca;
+      const need = Math.atan2(ey - 0.08, 1.45) - THREE.MathUtils.degToRad(this.cam.fov / 2) + 0.02;
       if (need > pitch) pitch = need;
+    } else {
+      const sy = Math.sin(yaw), cy = Math.cos(yaw);
+      dx = dir.x * cy - dir.z * sy; dz = dir.x * sy + dir.z * cy;
     }
-    const sy = Math.sin(yaw), cy = Math.cos(yaw);
-    const dx = dir.x * cy - dir.z * sy, dz = dir.x * sy + dir.z * cy;
     const L = 4;
     this.look.set(ex + dx * L, ey - Math.tan(pitch) * L, ez + dz * L);
     if (this.titleSun) {
@@ -2395,20 +2359,6 @@ export class Diorama {
     if (this.ripple) {
       this.ripple.material.map.offset.x = (t * (0.008 + w.wind * 0.02 + w.rain * 0.035)) % 1;
       this.ripple.material.map.offset.y = Math.sin(t * 0.2) * 0.01;
-    }
-    if (this.reflect) {
-      const rf = this.reflect;
-      const spread = Math.min(11, Math.max(0.6, H * (0.62 + 0.55 * cur.crown)));
-      const deep = Math.min(3.9, Math.max(0.7, H * (0.8 + 0.35 * cur.crown)));
-      let dw = Math.abs(cur.seasonU - TREE_SEASON['冬']);
-      dw = Math.min(dw, 1 - dw);
-      const bare = Math.max(0, 1 - dw / 0.14);
-      rf.visible = snowK < 0.85;
-      rf.scale.set(spread, deep, 1);
-      rf.position.set(bx, 0.088, -0.18 + deep / 2);
-      rf.material.opacity = 0.78 * (1 - snowK) * (1 - 0.7 * bare) * (0.55 + 0.45 * cur.health);
-      rf.material.color.copy(this.tintCol);
-      rf.material.map.offset.y = Math.sin(t * 0.7) * 0.012;
     }
     if (this.warm) this.warm.intensity = 0.9;
 
@@ -2558,15 +2508,6 @@ export class Diorama {
         g.scale.setScalar(1.3 + 0.35 * Math.sin(t * (0.9 + i * 0.3) + i));
       }
     }
-    // 灯光：季节光色/光强 × 天气明暗，闪电时短暂补光
-    const endedMood = this.ended ? 1 : 0;
-    const lightK = cur.light * (1 - 0.28 * endedMood * (this.ended && (this.ended.tone === '悲凉' || this.ended.state === '消亡') ? 1 : 0));
-    const dim = Math.max(0.4, Math.min(1.25, 1 + 0.08 * w.clear + 0.1 * w.heat - 0.24 * w.overcast - 0.22 * w.rain - 0.12 * w.snow - 0.2 * w.fog - 0.05 * w.cold));
-    this.hemi.intensity = 1.15 * ss.hemi * (1 - 0.1 * w.overcast - 0.06 * w.rain) * lightK + this.flash * 0.9;
-    this.sun.intensity = 2.1 * ss.sunI * dim * lightK + this.flash * 2.6;
-    if (this.ended && this.ended.tone === '暖') this.sun.color.set(0xffe2b0);
-    else this.sun.color.set(ss.sun);
-
     if (this.gpuReady) this.renderer.render(this.scene, this.camera);
   }
 

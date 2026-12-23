@@ -1925,6 +1925,7 @@ window.buildExhibition = function (ctx) {
   ].map(([x,z,...view])=>[nearer(outbound,x,z,3600).at*outbound.len,...view]);
   let guided=false,route=outbound,travel=0,wait=0,watch=0,parting=false,transit=false;
   const flag=document.getElementById("auto");
+  const touchUI=()=>document.body.classList.contains("touchui");
   const pastExit=(x,z)=>z<.25 && x>27&&x<29.2;
   function nearer(path,x,z,samples=960){
     let best=Infinity,at=0;
@@ -1978,9 +1979,9 @@ window.buildExhibition = function (ctx) {
       text=x<2.34?'从浅水池尖端踏上石板':d<entrance.lo?'沿石板走向门洞':
         d>entrance.hi?'沿原路返回中间门洞':'穿过门洞进入巨木区'
     }
-    if(exit){zone[0]='↗';zone[1]='南侧过道';text='已出展厅　·　Esc 总览'}
+    if(exit){zone[0]='↗';zone[1]='南侧过道';text=touchUI()?'已出展厅　·　点「退出」回总览':'已出展厅　·　Esc 总览'}
     else if(platform){
-      zone[1]='观景平台';text='G 沿 ① 栈道返回展厅'
+      zone[1]='观景平台';text=touchUI()?'点「自动导览」沿 ① 栈道返回展厅':'G 沿 ① 栈道返回展厅'
     }else if(onLane(W1,x,z)){
       zone[0]='04';zone[1]='回程栈道';text='沿金色箭头下行至出口'
     }else if(onLane(W2,x,z)){
@@ -1988,7 +1989,7 @@ window.buildExhibition = function (ctx) {
     }else if(x>27.25&&x<29.62&&z<4.61&&z>0){
       text='唯一出口在 ① 栈道尽头'
     }
-    if(guided)text=(parting?'回程':'导览')+'中　·　G 暂停';
+    if(guided)text=(parting?'回程':'导览')+'中　·　'+(touchUI()?'点「暂停导览」结束':'G 暂停');
     else if(performance.now()<expires)text=notice;
     if(flag.textContent!==text)flag.textContent=text;
     flag.hidden=!text;
@@ -2020,7 +2021,7 @@ window.buildExhibition = function (ctx) {
     }
     const inGallery=x>18.48&&x<21.6&&z>.62&&z<4.78;
     if((best>.85&&!game.isHere(x,z)&&!inGallery)||at>=.999){
-      notice=pastExit(x,z)?'已出展厅　·　Esc 总览':'回到主路后按 G';
+      notice=pastExit(x,z)?(touchUI()?'已出展厅　·　点「退出」回总览':'已出展厅　·　Esc 总览'):(touchUI()?'回到主路后再点「自动导览」':'回到主路后按 G');
       expires=performance.now()+2600;
       return
     }
@@ -2028,7 +2029,7 @@ window.buildExhibition = function (ctx) {
     transit=best>.006;
     if(transit&&!parting){
       rejoin=joinRoute(x,z,route.curve.getPointAt(at));
-      if(!rejoin){notice='请靠近步道后按 G';expires=performance.now()+2200;return}
+      if(!rejoin){notice=touchUI()?'请靠近步道后再点「自动导览」':'请靠近步道后按 G';expires=performance.now()+2200;return}
     }
     watch=stops.findIndex(v=>v[0]>=travel+.024);
     if(watch<0)watch=stops.length;
@@ -2068,7 +2069,7 @@ window.buildExhibition = function (ctx) {
       const factor=min(1,stride/max(.00001,hypot(next.x-x,next.z-z)));
       const nx=wx(mix(x,next.x,factor)),nz=wz(mix(z,next.z,factor));
       if(blocked(nx,nz)){
-        setTour(false);notice='回到通道中央后按 G';expires=performance.now()+2200;
+        setTour(false);notice=touchUI()?'回到通道中央后再点「自动导览」':'回到通道中央后按 G';expires=performance.now()+2200;
         return
       }
       if(factor>=.999){

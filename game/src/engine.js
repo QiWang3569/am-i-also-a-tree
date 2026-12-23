@@ -607,7 +607,6 @@ function makeCard(run, step) {
     case 'auto':
       return { kind: 'auto', meta: step, title: '', tag: '自动小拍', desc: '', opts: [], auto: { delta: step.entry.delta, after: step.entry.text }, slot: 'auto' };
     case 'omen': {
-      run.flags.anyOmen = true;
       const def = omenDef(run, step.key);
       return { kind: 'omen', meta: step, omenKey: step.key, title: def.title, tag: def.tag || '异兆小拍', desc: def.desc, opts: def.opts || [], auto: def.auto || null, slot: step.slot };
     }
@@ -657,7 +656,7 @@ function tierCond(t, run) {
 
 function zeroDeviation(run) {
   const t = run.tracks; const s = run.stats;
-  return !run.flags.anyOmen && s.异兆 === 0 && t.riskMax === 0 && t.minH > 0
+  return !run.flags.anyOmen && run.flags.ghost.stories < 3 && s.异兆 === 0 && t.riskMax === 0 && t.minH > 0
     && t.minW >= 30 && t.minN >= 30 && t.maxBond < 60 && t.maxCover < 70 && t.maxSize < 70
     && t.maxSpread < 2 && t.maxMark <= 2;
 }
@@ -734,6 +733,15 @@ function startDoom(run, mother) {
 }
 
 /* ================= 选项结算 ================= */
+
+const OMEN_ENTER = {
+  star0: ['A'], star1: ['A'], star2: ['A'],
+  amber0: ['A'], amber1: ['A'],
+  alt0: ['A'], alt1: ['A'], alt2: ['A'], alt3: ['B'], alt3b: ['A'],
+  ghost0: ['A'],
+  life_wish: ['A'], life_warm: ['A'],
+  cyber0: ['B'], cyber1: ['A'], cyber2: ['A', 'B'], cyber3: ['A', 'B'], cyber4: ['A'],
+};
 
 function resolveOmen(run, key, k, ctx) {
   const f = run.flags;
@@ -857,6 +865,7 @@ export function choose(run, key) {
         run.flags.ghost.stories++;
       }
     } else if (meta.t === 'omen') {
+      if ((OMEN_ENTER[meta.key] || []).includes(opt.key)) run.flags.anyOmen = true;
       resolveOmen(run, meta.key, opt.key, ctx);
     } else if (meta.t === 'doom') {
       resolveDoom(run, meta.part, opt.key, ctx, after);
