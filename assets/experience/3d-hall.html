@@ -1781,7 +1781,7 @@ window.buildExhibition = function (ctx) {
   const shadeBody=`
     #ifdef GALLERY_WALL
     uniform sampler2D glassTree,giantTree,mushroomGrove,flowerSea,flowerGrass,nightWood;
-    // 顶面只取夜林上层冠叶；白天的顶面改用分区幕景的平面投影。
+    // 顶面统一取夜林上层冠叶。
     vec3 overheadGrove(){
       vec2 uv=vec2(.093*P.x+.024*P.z,.851+.074*P.z+.012*sin(P.x*1.34));
       vec3 blue=texture2D(nightWood,vec2(uv.x*1.32,.78+P.z*.053),1.1).rgb;
@@ -1824,10 +1824,7 @@ window.buildExhibition = function (ctx) {
       vec2 q=vec2((P.x+P.z+uv0.x)*.128+.065,.012+.976*h);
       return mix(dayZone(q),nightWall(),smoothstep(22.,23.,P.x));
     }
-    vec3 forestCeiling(){
-      vec2 q=vec2(.128*P.x+.016*P.z+.17,.325*P.z-.012*P.x+.31);
-      return mix(dayZone(q),overheadGrove(),smoothstep(22.,23.,P.x));
-    }
+    vec3 forestCeiling(){ return overheadGrove(); }
     vec3 gardenWall(vec3 base,vec3 n,float grit,float leafMask){
       float h=clamp(P.y*.25,0.,1.);
       vec2 q=vec2((P.x+P.z+uv0.x)*.128+.065,.012+.976*h);
