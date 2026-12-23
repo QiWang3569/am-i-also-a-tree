@@ -64,8 +64,7 @@ game/                         互动游戏《一棵树》源工程（Vite + thre
 
 - 宣传网页：双击根目录 `index.html`，或在根目录起一个本地静态服务器，例如 `python -m http.server 8080`，访问 `http://127.0.0.1:8080/`。页面的「进入漫游」「抢先试玩」链接到 `assets/experience/` 下的两个体验页。
 - 3D 展厅：直接打开 `assets/experience/3d-hall.html`（单文件）；或打开 `hall/展厅三维模型/index.html` 看源码版本。操作说明见 `hall/展厅三维模型/使用说明.txt`。
-- 互动游戏：直接打开 `game/tree-game.html`（单文件）。
-- 互动游戏源码：`cd game && npm install && npm run dev`，访问 `http://127.0.0.1:5180/`（`game/index.html` 是开发入口，不能在 `file://` 下直接打开，会自动跳到 `tree-game.html`）。
+- 互动游戏：直接打开 `game/tree-game.html`（单文件）。或通过源码：`cd game && npm install && npm run dev`，访问 `http://127.0.0.1:5180/`。
 
 ## 素材与鸣谢
 - 展厅内八件展品画芯取自同名绘本，版权归原作者及出版方所有，仅作课程展示；对外发布前请确认使用授权与署名要求。
